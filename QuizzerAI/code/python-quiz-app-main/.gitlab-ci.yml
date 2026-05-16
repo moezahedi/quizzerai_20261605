@@ -1,0 +1,45 @@
+stages:
+  - lint
+  - test
+  - deployment
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .venv/
+
+black:
+  stage: lint
+  image: python:3.13.1
+  before_script:
+    - test -d .venv && echo "Using cached .venv" || python -m venv .venv
+    - source .venv/bin/activate
+    - pip install black
+  script:
+    - black --check src/
+
+unit-tests:
+  stage: test
+  image: python:3.13.1
+  variables:
+    PYTHONPATH: "$CI_PROJECT_DIR"
+  before_script:
+    - test -d .venv && echo "Using cached .venv" || python -m venv .venv
+    - source .venv/bin/activate
+    - pip install -r requirements.txt
+  script:
+    - python -m unittest src.tests.TestDataStructures.TestDataStructures
+    - python -m unittest src.tests.TestSettings.TestSettings
+
+docker-image:
+  stage: deployment
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  script:
+    - docker build -t quizzerai:${CI_COMMIT_SHORT_SHA} .
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always

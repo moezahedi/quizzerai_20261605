@@ -1,0 +1,7 @@
+nicegui>=2.0.0
+PyYAML>=6.0.2
+
+# Development & CI
+black>=24.0.0
+pylint>=3.3.0
+pre_commit>=4.0.0

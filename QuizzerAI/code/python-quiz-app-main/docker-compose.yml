@@ -1,0 +1,10 @@
+services:
+  quizzer:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      QUIZZER_HOST: "0.0.0.0"
+      QUIZZER_PORT: "8080"
+      # Set when embedding under a subpath, e.g. /quiz
+      # QUIZZER_ROOT_PATH: "/quiz"
